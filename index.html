@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Aarna Care</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-bg: #fdf2f8; /* Soft pink/lavender mix */
+            --glass-bg: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --primary-color: #d8b4fe; /* Lavender */
+            --primary-dark: #c084fc;
+            --accent-pink: #fbcfe8;
+            --accent-rose: #fda4af;
+            --text-main: #4b5563;
+            --text-dark: #1f2937;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #fdf4ff 0%, #fae8ff 50%, #fce7f3 100%);
+            color: var(--text-main);
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none; /* Prevent pull-to-refresh on mobile */
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        input, textarea {
+            -webkit-user-select: text;
+            user-select: text;
+        }
+
+        /* Glassmorphism Utilities */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 15px rgba(200, 150, 200, 0.15);
+        }
+
+        /* Animations */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes pulse-soft {
+            0% { box-shadow: 0 0 0 0 rgba(216, 180, 254, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(216, 180, 254, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(216, 180, 254, 0); }
+        }
+
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #e9d5ff;
+            border-radius: 10px;
+        }
+
+        /* Utility */
+        .safe-bottom {
+            padding-bottom: env(safe-area-inset-bottom, 20px);
+        }
+    </style>
+</head>
+<body class="h-screen w-full overflow-hidden flex flex-col text-gray-700">
+
+    <!-- App Root -->
+    <div id="app" class="flex-1 flex flex-col relative overflow-hidden">
+        
+        <!-- Header -->
+        <header class="px-6 pt-12 pb-4 flex justify-between items-center z-10">
+            <div>
+                <p class="text-sm text-gray-500 font-medium">Good Morning,</p>
+                <h1 class="text-2xl font-bold text-gray-800">Aarna 💜</h1>
+            </div>
+            <div onclick="ui.showProfileModal()" class="relative w-10 h-10 rounded-full glass-panel flex items-center justify-center shadow-sm cursor-pointer active:scale-95 transition">
+                <!-- User Icon / Avatar -->
+                <i class="fa-solid fa-user text-purple-400"></i>
+                <div id="notification-dot" class="absolute top-0 right-0 w-3 h-3 bg-red-400 rounded-full border-2 border-white hidden"></div>
+            </div>
+        </header>
+
+        <!-- Main Content Area (Scrollable) -->
+        <main id="main-content" class="flex-1 overflow-y-auto px-6 pb-24 space-y-6">
+            <!-- Dynamic Content Injected Here -->
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="absolute bottom-0 left-0 w-full glass-panel rounded-t-3xl pb-safe pt-2 z-20">
+            <div class="flex justify-around items-center h-16 safe-bottom">
+                <button onclick="router.navigate('home')" class="nav-btn active flex flex-col items-center justify-center w-12 h-12 rounded-xl transition-all duration-300 text-purple-500">
+                    <i class="fa-solid fa-house text-xl mb-1"></i>
+                    <span class="text-[10px] font-medium">Home</span>
+                </button>
+                <button onclick="router.navigate('medicines')" class="nav-btn flex flex-col items-center justify-center w-12 h-12 rounded-xl transition-all duration-300 text-gray-400 hover:text-purple-400">
+                    <i class="fa-solid fa-pills text-xl mb-1"></i>
+                    <span class="text-[10px] font-medium">Meds</span>
+                </button>
+                
+                <!-- Floating Add Button -->
+                <button onclick="ui.openAddModal()" class="w-14 h-14 bg-gradient-to-tr from-purple-400 to-pink-400 rounded-full shadow-lg shadow-purple-200 flex items-center justify-center text-white transform -translate-y-6 border-4 border-[#fdf4ff] active:scale-95 transition-transform">
+                    <i class="fa-solid fa-plus text-2xl"></i>
+                </button>
+
+                <button onclick="router.navigate('calendar')" class="nav-btn flex flex-col items-center justify-center w-12 h-12 rounded-xl transition-all duration-300 text-gray-400 hover:text-purple-400">
+                    <i class="fa-solid fa-calendar-day text-xl mb-1"></i>
+                    <span class="text-[10px] font-medium">History</span>
+                </button>
+                <button onclick="router.navigate('selfcare')" class="nav-btn flex flex-col items-center justify-center w-12 h-12 rounded-xl transition-all duration-300 text-gray-400 hover:text-purple-400">
+                    <i class="fa-solid fa-spa text-xl mb-1"></i>
+                    <span class="text-[10px] font-medium">Care</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Modals and Overlays -->
+        <div id="modal-overlay" class="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-300" onclick="ui.closeModals()"></div>
+        
+        <!-- Add Item Modal -->
+        <div id="add-modal" class="fixed bottom-0 left-0 w-full glass-panel rounded-t-3xl z-50 transform translate-y-full transition-transform duration-300 p-6 pb-24 max-h-[85vh] overflow-y-auto">
+            <div class="w-12 h-1 bg-gray-300 rounded-full mx-auto mb-6"></div>
+            <h2 class="text-xl font-bold mb-4 text-gray-800">Add New</h2>
+            
+            <div id="modal-options" class="grid grid-cols-2 gap-4 mb-6">
+                <button onclick="ui.showMedicineForm()" class="p-4 rounded-2xl bg-white/50 border border-white shadow-sm flex flex-col items-center gap-2 hover:bg-purple-50 transition">
+                    <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-500">
+                        <i class="fa-solid fa-pills"></i>
+                    </div>
+                    <span class="font-medium text-sm">Medicine</span>
+                </button>
+                <button onclick="ui.showSelfCareForm()" class="p-4 rounded-2xl bg-white/50 border border-white shadow-sm flex flex-col items-center gap-2 hover:bg-pink-50 transition">
+                    <div class="w-10 h-10 rounded-full bg-pink-100 flex items-center justify-center text-pink-500">
+                        <i class="fa-solid fa-spa"></i>
+                    </div>
+                    <span class="font-medium text-sm">Self Care</span>
+                </button>
+            </div>
+
+            <div id="dynamic-form-container">
+                <!-- Forms injected here -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-sm px-4 pointer-events-none"></div>
+
+    <script>
+        // --- Utilities ---
+        const DateUtils = {
+            today: () => {
+                const d = new Date();
+                const year = d.getFullYear();
+                const month = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            },
+            format: (dateStr) => {
+                const options = { weekday: 'short', month: 'short', day: 'numeric' };
+                return new Date(dateStr).toLocaleDateString('en-US', options);
+            },
+            getDaysArray: (year, month) => {
+                const numDays = new Date(year, month + 1, 0).getDate();
+                return Array.from({length: numDays}, (_, i) => {
+                    const d = new Date(year, month, i + 1);
+                    return {
+                        date: d.toISOString().split('T')[0],
+                        day: d.getDate(),
+                        weekday: d.toLocaleDateString('en-US', { weekday: 'narrow' })
+                    };
+                });
+            }
+        };
+
+        // --- State Management ---
+        const Store = {
+            data: {
+                user: { name: "Aarna" },
+                medicines: [], 
+                logs: {}, 
+                settings: {
+                    waterGoal: 2000,
+                    hairCareTasks: ["Oil Massage", "Shampoo", "Serum"],
+                    skinCareTasks: ["Cleanser", "Moisturizer", "Sunscreen"]
+                },
+                streaks: { cleanEating: 0, lastCleanEating: null }
+            },
+            
+            init() {
+                const stored = localStorage.getItem('aarna_care_db');
+                if (stored) {
+                    try {
+                        const parsed = JSON.parse(stored);
+                        // Migration logic: merge current default structure with parsed data
+                        this.data = { ...this.data, ...parsed };
+                        
+                        // Deep merge settings to ensure new keys exist
+                        if(parsed.settings) {
+                            this.data.settings = { ...this.data.settings, ...parsed.settings };
+                        }
+                        if(!this.data.streaks) {
+                            this.data.streaks = { cleanEating: 0, lastCleanEating: null };
+                        }
+                    } catch(e) {
+                        console.error("Data Load Error:", e);
+                    }
+                } else {
+                    this.save();
+                }
+                this.checkDailyReset();
+            },
+
+            save() {
+                localStorage.setItem('aarna_care_db', JSON.stringify(this.data));
+            },
+
+            getLog(date) {
+                if (!this.data.logs[date]) {
+                    this.data.logs[date] = {
+                        medicinesTaken: [],
+                        waterIntake: 0,
+                        cleanEating: false,
+                        tasks: []
+                    };
+                    this.save();
+                }
+                return this.data.logs[date];
+            },
+
+            checkDailyReset() {
+                const today = DateUtils.today();
+                this.getLog(today);
+            }
+        };
+
+        // --- Router & UI ---
+        const router = {
+            currentPage: 'home',
+            navigate(page) {
+                this.currentPage = page;
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.classList.remove('text-purple-500', 'active');
+                    btn.classList.add('text-gray-400');
+                });
+                
+                const btnMap = { 'home': 0, 'medicines': 1, 'calendar': 2, 'selfcare': 3 };
+                if (btnMap[page] !== undefined) {
+                    const btns = document.querySelectorAll('.nav-btn');
+                    if (btns[btnMap[page]]) {
+                        btns[btnMap[page]].classList.add('text-purple-500', 'active');
+                        btns[btnMap[page]].classList.remove('text-gray-400');
+                    }
+                }
+
+                ui.render(page);
+            }
+        };
+
+        const ui = {
+            render(page) {
+                const main = document.getElementById('main-content');
+                main.innerHTML = ''; 
+                
+                try {
+                    if (page === 'home') this.renderHome(main);
+                    else if (page === 'medicines') this.renderMedicines(main);
+                    else if (page === 'calendar') this.renderCalendar(main);
+                    else if (page === 'selfcare') this.renderSelfCare(main);
+                } catch(e) {
+                    main.innerHTML = `<div class="p-4 text-center text-red-400">Something went wrong. Please reset data in profile.<br>${e.message}</div>`;
+                }
+            },
+
+            calendarState: {
+                currentDate: new Date()
+            },
+
+            renderCalendar(container) {
+                const year = this.calendarState.currentDate.getFullYear();
+                const month = this.calendarState.currentDate.getMonth();
+                const todayStr = DateUtils.today();
+                
+                const days = DateUtils.getDaysArray(year, month);
+                const firstDayIndex = new Date(year, month, 1).getDay(); 
+                
+                const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+                
+                // Bind to window for onclick access
+                window.changeMonth = (delta) => {
+                    this.calendarState.currentDate.setMonth(this.calendarState.currentDate.getMonth() + delta);
+                    this.renderCalendar(document.getElementById('main-content'));
+                };
+
+                window.selectDate = (dateStr) => {
+                     const detailContainer = document.getElementById('calendar-details');
+                     const log = Store.data.logs[dateStr];
+                     
+                     let content = '';
+                     if (!log) {
+                         content = `<p class="text-gray-400 text-center py-4">No data recorded.</p>`;
+                     } else {
+                         const medsCount = log.medicinesTaken.length;
+                         const clean = log.cleanEating ? '<span class="text-green-500 font-bold">Yes</span>' : '<span class="text-gray-400">No</span>';
+                         
+                         content = `
+                            <div class="space-y-3">
+                                <div class="flex justify-between p-3 bg-white/50 rounded-xl">
+                                    <span class="text-gray-600">Medicines Taken</span>
+                                    <span class="font-bold text-purple-600">${medsCount}</span>
+                                </div>
+                                <div class="flex justify-between p-3 bg-white/50 rounded-xl">
+                                    <span class="text-gray-600">Water Intake</span>
+                                    <span class="font-bold text-blue-500">${log.waterIntake}ml</span>
+                                </div>
+                                <div class="flex justify-between p-3 bg-white/50 rounded-xl">
+                                    <span class="text-gray-600">Clean Eating</span>
+                                    ${clean}
+                                </div>
+                            </div>
+                         `;
+                     }
+                     detailContainer.innerHTML = `<h4 class="font-bold text-gray-800 mb-3 border-b pb-2">${DateUtils.format(dateStr)}</h4>${content}`;
+                };
+
+                let gridHtml = '';
+                for(let i=0; i<firstDayIndex; i++) gridHtml += `<div></div>`;
+                
+                days.forEach(d => {
+                    const dateStr = d.date;
+                    const isToday = dateStr === todayStr;
+                    const hasLog = Store.data.logs[dateStr];
+                    let indicator = '';
+                    
+                    if (hasLog) {
+                        if (hasLog.cleanEating || hasLog.medicinesTaken.length > 0) indicator = '<div class="w-1.5 h-1.5 bg-green-400 rounded-full mx-auto mt-1"></div>';
+                        else if (hasLog.waterIntake > 0) indicator = '<div class="w-1.5 h-1.5 bg-blue-400 rounded-full mx-auto mt-1"></div>';
+                    }
+
+                    gridHtml += `
+                        <div onclick="selectDate('${dateStr}')" class="h-10 w-10 mx-auto flex flex-col items-center justify-center rounded-full cursor-pointer transition-all ${isToday ? 'bg-purple-500 text-white shadow-lg shadow-purple-300' : 'hover:bg-purple-100 text-gray-700'}">
+                            <span class="text-sm font-medium">${d.day}</span>
+                            ${!isToday ? indicator : ''}
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = `
+                    <div class="glass-panel p-4 rounded-3xl mb-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <button onclick="changeMonth(-1)" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 hover:bg-purple-100 transition"><i class="fa-solid fa-chevron-left"></i></button>
+                            <h2 class="text-lg font-bold text-gray-800">${monthNames[month]} ${year}</h2>
+                            <button onclick="changeMonth(1)" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 hover:bg-purple-100 transition"><i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                        <div class="grid grid-cols-7 gap-1 mb-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wide">
+                            <div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div>
+                        </div>
+                        <div class="grid grid-cols-7 gap-y-2">${gridHtml}</div>
+                    </div>
+                    <div id="calendar-details" class="glass-card p-5 rounded-3xl animate-float">
+                        <p class="text-gray-400 text-center">Select a date to view history</p>
+                    </div>
+                `;
+            },
+            
+            renderHome(container) {
+                const today = DateUtils.today();
+                const log = Store.getLog(today);
+                const meds = Store.data.medicines;
+                
+                let todaysMeds = meds.filter(m => {
+                    if (m.freq === 'alternate') {
+                         const start = new Date(m.startDate);
+                         const current = new Date(today);
+                         const diffDays = Math.ceil(Math.abs(current - start) / (1000 * 60 * 60 * 24)); 
+                         return diffDays % 2 === 0;
+                    }
+                    return true; 
+                });
+                
+                const totalMeds = todaysMeds.length;
+                const takenMeds = log.medicinesTaken.length;
+                const medProgress = totalMeds === 0 ? 0 : Math.round((takenMeds / totalMeds) * 100);
+                
+                container.innerHTML = `
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="glass-card p-4 rounded-3xl flex flex-col justify-between h-40 relative overflow-hidden">
+                            <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-purple-200 rounded-full opacity-30"></div>
+                            <div>
+                                <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Meds Taken</h3>
+                                <p class="text-3xl font-bold text-gray-800 mt-1">${medProgress}%</p>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2 mt-4 overflow-hidden">
+                                <div class="bg-purple-500 h-full rounded-full transition-all duration-1000" style="width: ${medProgress}%"></div>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-2">${takenMeds}/${totalMeds} completed</p>
+                        </div>
+
+                        <div class="glass-card p-4 rounded-3xl flex flex-col justify-between h-40 relative overflow-hidden">
+                            <div class="absolute -right-4 -bottom-4 w-24 h-24 ${log.cleanEating ? 'bg-green-200' : 'bg-orange-200'} rounded-full opacity-30"></div>
+                            <div>
+                                <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Clean Eating</h3>
+                                <p class="text-3xl font-bold text-gray-800 mt-1">${Store.data.streaks.cleanEating} <span class="text-sm font-normal text-gray-400">Day Streak</span></p>
+                            </div>
+                            
+                            <div class="z-10 mt-auto">
+                                ${log.cleanEating ? 
+                                    `<button onclick="actions.toggleCleanEating()" class="w-full py-2 bg-green-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-green-200 flex items-center justify-center gap-2 active:scale-95 transition-transform">
+                                        <i class="fa-solid fa-check"></i> Completed
+                                    </button>` :
+                                    `<button onclick="actions.toggleCleanEating()" class="w-full py-2 bg-white border border-gray-200 text-gray-600 rounded-xl text-xs font-bold shadow-sm flex items-center justify-center gap-2 hover:bg-gray-50 active:scale-95 transition-all">
+                                        <div class="w-4 h-4 rounded-full border-2 border-gray-300"></div> Mark Done
+                                    </button>`
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-5 rounded-3xl">
+                        <div class="flex justify-between items-end mb-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">Hydration</h3>
+                                <p class="text-sm text-gray-500">Goal: ${Store.data.settings.waterGoal}ml</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-2xl font-bold text-blue-500">${log.waterIntake}</span>
+                                <span class="text-sm text-gray-400">ml</span>
+                            </div>
+                        </div>
+                        <div class="w-full bg-blue-50 rounded-full h-4 overflow-hidden relative border border-blue-100">
+                             <div class="absolute top-0 left-0 h-full bg-blue-400 rounded-full transition-all duration-500 relative" style="width: ${Math.min((log.waterIntake / Store.data.settings.waterGoal) * 100, 100)}%">
+                                <div class="absolute top-0 left-0 w-full h-full bg-white opacity-20 animate-pulse"></div>
+                             </div>
+                        </div>
+                        <div class="flex justify-between mt-4 gap-2">
+                            <button onclick="actions.addWater(100)" class="flex-1 py-2 rounded-xl bg-blue-50 text-blue-600 text-xs font-medium hover:bg-blue-100 transition">+100ml</button>
+                            <button onclick="actions.addWater(250)" class="flex-1 py-2 rounded-xl bg-blue-50 text-blue-600 text-xs font-medium hover:bg-blue-100 transition">+250ml</button>
+                            <button onclick="actions.addWater(500)" class="flex-1 py-2 rounded-xl bg-blue-50 text-blue-600 text-xs font-medium hover:bg-blue-100 transition">+500ml</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-800 mb-3 ml-1">Medicines Today</h3>
+                        <div class="space-y-3">
+                            ${todaysMeds.length === 0 ? 
+                                `<div class="p-6 text-center text-gray-400 bg-white/40 rounded-3xl border border-white border-dashed">No medicines for today</div>` : 
+                                todaysMeds.map(med => {
+                                    const isTaken = log.medicinesTaken.includes(med.id);
+                                    return `
+                                    <div class="glass-panel p-4 rounded-2xl flex items-center justify-between transition-all duration-300 ${isTaken ? 'opacity-60 grayscale-[0.5]' : ''}">
+                                        <div class="flex items-center gap-4">
+                                            <div class="w-12 h-12 rounded-full ${isTaken ? 'bg-green-100 text-green-500' : 'bg-purple-100 text-purple-500'} flex items-center justify-center text-xl">
+                                                <i class="fa-solid fa-pills"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-semibold text-gray-800 ${isTaken ? 'line-through' : ''}">${med.name}</h4>
+                                                <p class="text-xs text-gray-500">${med.dosage} • ${med.times[0]}</p>
+                                            </div>
+                                        </div>
+                                        <button onclick="actions.toggleMedicine(${med.id})" class="w-10 h-10 rounded-full border-2 ${isTaken ? 'bg-green-500 border-green-500 text-white' : 'border-purple-300 text-transparent'} flex items-center justify-center transition-all duration-200">
+                                            <i class="fa-solid fa-check"></i>
+                                        </button>
+                                    </div>
+                                    `;
+                                }).join('')
+                            }
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderMedicines(container) {
+                const meds = Store.data.medicines;
+                container.innerHTML = `
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">Manage Medicines</h2>
+                    <div class="space-y-4">
+                        ${meds.length === 0 ? '<p class="text-gray-400">No medicines added yet.</p>' : 
+                        meds.map(med => `
+                            <div class="glass-card p-4 rounded-2xl flex justify-between items-center">
+                                <div>
+                                    <h3 class="font-bold text-gray-800">${med.name}</h3>
+                                    <p class="text-sm text-gray-500">${med.dosage} • ${med.freq}</p>
+                                    <p class="text-xs text-purple-400 mt-1"><i class="fa-regular fa-clock"></i> ${med.times.join(', ')}</p>
+                                </div>
+                                <button onclick="actions.deleteMedicine(${med.id})" class="text-red-300 hover:text-red-500 p-2">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="mt-8 p-4 bg-purple-50 rounded-2xl text-center">
+                        <p class="text-sm text-purple-600 mb-2">Need to add more?</p>
+                        <button onclick="ui.openAddModal(); ui.showMedicineForm()" class="px-6 py-2 bg-purple-200 text-purple-700 rounded-lg text-sm font-semibold">Add Medicine</button>
+                    </div>
+                `;
+            },
+
+            renderSelfCare(container) {
+                 const today = DateUtils.today();
+                 const log = Store.getLog(today);
+                 const settings = Store.data.settings || { skinCareTasks: [], hairCareTasks: [] };
+                 
+                 const renderList = (tasks, type) => {
+                     return (tasks || []).map(task => {
+                         const key = `${type}:${task}`;
+                         const done = log.tasks.includes(key);
+                         return `
+                            <div onclick="actions.toggleTask('${task}', '${type}')" class="flex items-center gap-3 p-3 rounded-xl transition-all ${done ? 'bg-green-50' : 'bg-white/50'} border ${done ? 'border-green-200' : 'border-white'} mb-2 cursor-pointer active:scale-[0.98]">
+                                <div class="w-6 h-6 rounded-full border-2 ${done ? 'bg-green-500 border-green-500' : 'border-gray-300'} flex items-center justify-center text-white text-xs">
+                                    <i class="fa-solid fa-check ${done ? '' : 'hidden'}"></i>
+                                </div>
+                                <span class="${done ? 'text-gray-400 line-through' : 'text-gray-700'}">${task}</span>
+                            </div>
+                         `;
+                     }).join('');
+                 };
+
+                 container.innerHTML = `
+                    <div class="space-y-6">
+                        <div>
+                            <div class="flex justify-between items-center mb-3">
+                                <h3 class="font-bold text-gray-800 flex items-center gap-2"><i class="fa-solid fa-spa text-pink-400"></i> Skin Care</h3>
+                            </div>
+                            <div class="glass-panel p-4 rounded-2xl">
+                                ${renderList(settings.skinCareTasks, 'skin')}
+                            </div>
+                        </div>
+
+                        <div>
+                             <div class="flex justify-between items-center mb-3">
+                                <h3 class="font-bold text-gray-800 flex items-center gap-2"><i class="fa-solid fa-wand-magic-sparkles text-purple-400"></i> Hair Care</h3>
+                            </div>
+                            <div class="glass-panel p-4 rounded-2xl">
+                                ${renderList(settings.hairCareTasks, 'hair')}
+                            </div>
+                        </div>
+                    </div>
+                 `;
+            },
+
+            // --- Modals ---
+            openAddModal() {
+                const overlay = document.getElementById('modal-overlay');
+                overlay.classList.remove('hidden');
+                void overlay.offsetWidth; 
+                overlay.classList.remove('opacity-0');
+                
+                const modal = document.getElementById('add-modal');
+                modal.classList.remove('translate-y-full');
+                
+                document.querySelector('#add-modal h2').textContent = "Add New";
+                document.getElementById('modal-options').classList.remove('hidden');
+                document.getElementById('dynamic-form-container').innerHTML = '';
+            },
+
+            closeModals() {
+                const overlay = document.getElementById('modal-overlay');
+                overlay.classList.add('opacity-0');
+                const modal = document.getElementById('add-modal');
+                modal.classList.add('translate-y-full');
+
+                setTimeout(() => {
+                    overlay.classList.add('hidden');
+                    document.getElementById('dynamic-form-container').innerHTML = '';
+                    document.getElementById('modal-options').classList.remove('hidden');
+                }, 300);
+            },
+
+            showProfileModal() {
+                this.openAddModal();
+                const container = document.getElementById('dynamic-form-container');
+                document.querySelector('#add-modal h2').textContent = "Profile & Settings";
+                document.getElementById('modal-options').classList.add('hidden');
+                
+                const notifPermission = ('Notification' in window) ? Notification.permission : 'unsupported';
+                const notifStatus = notifPermission === 'granted' ? 
+                    '<span class="text-green-500 font-bold">Active</span>' : 
+                    '<button onclick="ui.requestNotif()" class="text-purple-600 font-bold underline">Enable</button>';
+
+                container.innerHTML = `
+                    <div class="space-y-6 text-center">
+                        <div class="w-20 h-20 bg-purple-100 rounded-full mx-auto flex items-center justify-center text-3xl text-purple-500 mb-2">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800">Aarna</h3>
+                        
+                        <div class="bg-white/60 rounded-2xl p-4 text-left space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Notifications</span>
+                                ${notifStatus}
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Version</span>
+                                <span class="text-gray-400">1.0.2</span>
+                            </div>
+                        </div>
+
+                        <button onclick="actions.resetData()" class="w-full py-3 border border-red-200 text-red-400 rounded-xl font-medium hover:bg-red-50 transition">
+                            Reset All Data
+                        </button>
+                    </div>
+                `;
+            },
+
+            requestNotif() {
+                if (!('Notification' in window)) return;
+                Notification.requestPermission().then(permission => {
+                    this.showToast(permission === 'granted' ? 'Notifications Enabled!' : 'Notifications blocked');
+                    this.showProfileModal();
+                });
+            },
+
+            showMedicineForm() {
+                document.getElementById('modal-options').classList.add('hidden');
+                const container = document.getElementById('dynamic-form-container');
+                container.innerHTML = `
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Medicine Name</label>
+                            <input type="text" id="med-name" class="w-full p-3 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-300" placeholder="e.g. Vitamin D">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Dosage</label>
+                            <input type="text" id="med-dosage" class="w-full p-3 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-300" placeholder="e.g. 1 Tablet">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Time</label>
+                            <input type="time" id="med-time" class="w-full p-3 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-300" value="09:00">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Frequency</label>
+                            <select id="med-freq" class="w-full p-3 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-300">
+                                <option value="daily">Daily</option>
+                                <option value="alternate">Alternate Days</option>
+                            </select>
+                        </div>
+                        <button onclick="actions.addMedicine()" class="w-full py-4 bg-purple-500 text-white rounded-xl font-semibold shadow-lg shadow-purple-200 mt-4 active:scale-95 transition">Save Medicine</button>
+                    </div>
+                `;
+            },
+            
+            showSelfCareForm() {
+                 document.getElementById('modal-options').classList.add('hidden');
+                 const container = document.getElementById('dynamic-form-container');
+                 container.innerHTML = `
+                    <div class="space-y-4">
+                        <p class="text-sm text-gray-500">Add a custom task to your daily self care list.</p>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Task Name</label>
+                            <input type="text" id="task-name" class="w-full p-3 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-300" placeholder="e.g. Face Mask">
+                        </div>
+                         <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                            <select id="task-type" class="w-full p-3 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-300">
+                                <option value="skin">Skin Care</option>
+                                <option value="hair">Hair Care</option>
+                            </select>
+                        </div>
+                        <button onclick="actions.addCustomTask()" class="w-full py-4 bg-pink-400 text-white rounded-xl font-semibold shadow-lg shadow-pink-200 mt-4 active:scale-95 transition">Add Task</button>
+                    </div>
+                 `;
+            },
+
+            showToast(message, type = 'success') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const colors = type === 'success' ? 'bg-purple-600' : 'bg-red-500';
+                
+                toast.className = `${colors} text-white px-6 py-3 rounded-xl shadow-lg shadow-purple-200 mb-3 flex items-center gap-3 transform translate-y-10 opacity-0 transition-all duration-300`;
+                toast.innerHTML = `<i class="fa-solid fa-bell"></i> <span>${message}</span>`;
+                container.appendChild(toast);
+                
+                requestAnimationFrame(() => {
+                    toast.classList.remove('translate-y-10', 'opacity-0');
+                });
+                
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', '-translate-y-2');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            }
+        };
+
+        const actions = {
+            addMedicine() {
+                const name = document.getElementById('med-name').value;
+                const dosage = document.getElementById('med-dosage').value;
+                const time = document.getElementById('med-time').value;
+                const freq = document.getElementById('med-freq').value;
+                
+                if(!name) return ui.showToast('Please enter medicine name', 'error');
+                
+                const newMed = {
+                    id: Date.now(),
+                    name,
+                    dosage,
+                    freq,
+                    times: [time],
+                    startDate: DateUtils.today()
+                };
+                
+                Store.data.medicines.push(newMed);
+                Store.save();
+                ui.closeModals();
+                ui.showToast('Medicine added');
+                router.navigate(router.currentPage); 
+            },
+            
+            addCustomTask() {
+                const name = document.getElementById('task-name').value;
+                const type = document.getElementById('task-type').value;
+                if(!name) return ui.showToast('Enter task name', 'error');
+                
+                if(type === 'skin') Store.data.settings.skinCareTasks.push(name);
+                else Store.data.settings.hairCareTasks.push(name);
+                
+                Store.save();
+                ui.closeModals();
+                ui.showToast('Task added');
+                router.navigate(router.currentPage);
+            },
+
+            toggleMedicine(id) {
+                const today = DateUtils.today();
+                const log = Store.getLog(today);
+                const idx = log.medicinesTaken.indexOf(id);
+                
+                if (idx > -1) {
+                    log.medicinesTaken.splice(idx, 1);
+                } else {
+                    log.medicinesTaken.push(id);
+                    ui.showToast('Medicine taken!', 'success');
+                }
+                Store.save();
+                router.navigate(router.currentPage);
+            },
+
+            deleteMedicine(id) {
+                if(confirm('Remove this medicine?')) {
+                    Store.data.medicines = Store.data.medicines.filter(m => m.id !== id);
+                    Store.save();
+                    ui.showToast('Medicine removed');
+                    router.navigate('medicines');
+                }
+            },
+
+            addWater(amount) {
+                const today = DateUtils.today();
+                const log = Store.getLog(today);
+                log.waterIntake += amount;
+                Store.save();
+                router.navigate('home');
+            },
+
+            toggleCleanEating() {
+                const today = DateUtils.today();
+                const log = Store.getLog(today);
+                log.cleanEating = !log.cleanEating;
+                
+                if (log.cleanEating) {
+                    const yesterday = new Date();
+                    yesterday.setDate(yesterday.getDate() - 1);
+                    const yStr = yesterday.toISOString().split('T')[0];
+                    
+                    if (Store.data.streaks.lastCleanEating === yStr) {
+                        Store.data.streaks.cleanEating++;
+                    } else if (Store.data.streaks.lastCleanEating !== today) {
+                        Store.data.streaks.cleanEating = 1;
+                    }
+                    Store.data.streaks.lastCleanEating = today;
+                    ui.showToast('+1 Day Streak!', 'success');
+                }
+                
+                Store.save();
+                router.navigate('home');
+            },
+
+            toggleTask(taskName, category) {
+                const today = DateUtils.today();
+                const log = Store.getLog(today);
+                const taskKey = `${category}:${taskName}`;
+                
+                if (log.tasks.includes(taskKey)) {
+                    log.tasks = log.tasks.filter(t => t !== taskKey);
+                } else {
+                    log.tasks.push(taskKey);
+                }
+                Store.save();
+                router.navigate('selfcare');
+            },
+
+            resetData() {
+                if(confirm('Delete all data and restart?')) {
+                    localStorage.removeItem('aarna_care_db');
+                    location.reload();
+                }
+            }
+        };
+
+        // --- Notifications ---
+        function checkReminders() {
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+            setInterval(() => {
+                const now = new Date();
+                const currentTime = now.toTimeString().slice(0, 5);
+                
+                Store.data.medicines.forEach(med => {
+                    if (med.times.includes(currentTime)) {
+                        const lastNotified = sessionStorage.getItem(`notified-${med.id}-${currentTime}`);
+                        if (!lastNotified) {
+                            new Notification(`Time for ${med.name}`, { body: `Dosage: ${med.dosage}` });
+                            ui.showToast(`Reminder: Take ${med.name}`, 'success');
+                            sessionStorage.setItem(`notified-${med.id}-${currentTime}`, 'true');
+                        }
+                    }
+                });
+            }, 30000);
+        }
+
+        Store.init();
+        checkReminders();
+        router.navigate('home');
+
+    </script>
+</body>
+</html>
